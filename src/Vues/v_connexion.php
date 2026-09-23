@@ -19,15 +19,15 @@
 ?>
 <div class="row">
     <div class="col-md-6 col-md-offset-3">
-        <div class="panel panel-default">
-            <div class="panel-heading">
-                <h3 class="panel-title">Identification utilisateur</h3>
+        <div class="card" name="Bulle">
+            <div class="card-header">
+                <h3 class="card-title">Identification utilisateur</h3>
             </div>
-            <div class="panel-body">
+            <div class="card-body">
                 <form role="form" method="post" 
                       action="index.php?uc=connexion&action=valideConnexion">
                     <fieldset>
-                        <div class="form-group">
+                        <div class="form-group row">
                             <div class="input-group">
                                 <span class="input-group-addon">
                                     <i class="glyphicon glyphicon-user"></i>
@@ -46,8 +46,8 @@
                                        type="password" maxlength="45">
                             </div>
                         </div>
-                        <input class="btn btn-lg btn-success btn-block"
-                               type="submit" value="Se connecter">
+                        <input class="btn btn-lg btn-success btn-block "
+                               name="btn-submit" type="submit" value="Se connecter">
                     </fieldset>
                 </form>
             </div>
