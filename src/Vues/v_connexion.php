@@ -17,7 +17,7 @@
  */
 
 ?>
-<div class="row">
+<div id="row">
     <div class="col-md-6 col-md-offset-3">
         <div class="card" name="Bulle">
             <div class="card-header">

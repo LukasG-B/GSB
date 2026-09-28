@@ -3326,7 +3326,7 @@ textarea.form-control-lg {
 }
 
 .btn-lg, .btn-group-lg > .btn {
-    
+
   --bs-btn-padding-y: 0.5rem;
   --bs-btn-padding-x: 1rem;
   --bs-btn-font-size: 1.25rem;
@@ -9948,6 +9948,8 @@ textarea.form-control-lg {
   .m-md-0 {
     margin: 0 !important;
   }
+ 
+
   .m-md-1 {
     margin: 0.25rem !important;
   }
