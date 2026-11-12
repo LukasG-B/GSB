@@ -86,6 +86,7 @@
         <?php
     }
         ?>   
+        
         <div class="container pt-5 pb-4">
         <div class="header">
             <h1>  
@@ -95,4 +96,4 @@
                      title="Laboratoire Galaxy-Swiss Bourdin">
             </h1>
         </div>
-
+            
