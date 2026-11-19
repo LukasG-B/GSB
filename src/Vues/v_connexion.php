@@ -17,13 +17,23 @@
  */
 
 ?>
-<div id="row">
-    <div class="col-md-6 col-md-offset-3">
+<div id="row" >
+    <div class="col-md-6 col-md-offset-3 ">
+          <h1 style= "justify-self:center; margin:10px;">
+                    <img src="./images/logobg.png" class="img-responsive " 
+                         alt="Laboratoire Galaxy-Swiss Bourdin" 
+                         title="Laboratoire Galaxy-Swiss Bourdin">
+                </h1>
         <div class="card" name="Bulle">
-            <div class="card-header">
-                <h3 class="card-title">Identification utilisateur</h3>
+       
+          
+            <div class="card-header ">
+                
+                <h3 class="card-title" style= "justify-self:center;" >Identification utilisateur</h3>
             </div>
             <div class="card-body">
+                <fieldset>
+
                 <form role="form" method="post" 
                       action="index.php?uc=connexion&action=valideConnexion">
                     <fieldset>
@@ -46,11 +56,15 @@
                                        type="password" maxlength="45">
                             </div>
                         </div>
-                        <input class="btn btn-lg btn-success btn-block "
-                               name="btn-submit" type="submit" value="Se connecter">
+                        <input class="btn btn-lg btn-success  "
+                               name="btn-submit_connexion" type="submit" value="Se connecter" style="display: block; margin : auto; margin-top:15px">
                     </fieldset>
                 </form>
+            
+
             </div>
+                             
+                
         </div>
     </div>
 </div>

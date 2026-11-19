@@ -26,6 +26,7 @@ switch ($action) {
     case 'demandeConnexion':
         include PATH_VIEWS . 'v_connexion.php';
         break;
+    
     case 'valideConnexion':
         $login = filter_input(INPUT_POST, 'login', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $mdp = filter_input(INPUT_POST, 'mdp', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -40,10 +41,10 @@ switch ($action) {
             $prenom = $utilisateur['prenom'];
             Utilitaires::connecter($id, $nom, $prenom);
            if ($utilisateur['role'] == 'visiteur') {
-               header('Location: accueil.php');
+               header('Location: index.php?uc=accueil');
            }
            else{
-               header('Location: accueilcomptable.php');
+               header('Location: index.php?uc=accueilComptable');
            }
         }
         break;

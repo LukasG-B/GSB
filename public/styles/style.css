@@ -50,3 +50,8 @@ code {
     text-align: center;
     justify-content: center;
 }
+.btn btn-lg btn-success{
+    justify-self:center;
+    display: block;
+   margin : auto;
+}

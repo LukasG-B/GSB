@@ -47,8 +47,8 @@
             
                 <ul  class="nav nav-pills flex-column mb-auto "> 
                     
-                    <li <?php if (!$uc  == 'accueil') { ?>class="nav-link active " <?php } ?>>
-                        <a <?php if (!$uc  == 'accueil') { ?> class=" nav-link text-white" href="index.php" <?php } else {?> href="index.php" class="nav-link" <?php } ?>>
+                    <li <?php if ($uc  == 'accueil') { ?>class="nav-link active text-white " <?php } ?>>
+                        <a <?php if ($uc  == 'accueil') { ?> class=" nav-link text-white" href="index.php?uc=accueil" <?php } else {?> href="index.php?uc=accueil" class="nav-link" <?php } ?>>
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-house-door-fill" viewBox="0 0 16 16" style="margin-bottom: 8px;">
                             <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>
                             </svg>
@@ -74,9 +74,11 @@
                     </li> 
                     <hr>
                     <li <?php if ($uc == 'deconnexion') { ?>class="active"<?php } ?>>
-                        <a href="index.php?uc=deconnexion&action=demandeDeconnexion" class="nav-liv link-body-emphasis text-decoration-none  align-items-center  ">   
+                        <button>
+                        <a href="index.php?uc=deconnexion&action=demandeDeconnexion" class="nav-liv link-body-emphasis text-decoration-none  align-items-center  " class="bi bi-card-list">   
                             <strong>Déconnexion</strong> 
                         </a>
+                        </button> 
                     </li>
                 </ul> 
 
@@ -88,12 +90,5 @@
         ?>   
         
         <div class="container pt-5 pb-4">
-        <div class="header">
-            <h1>  
-                <img src="./images/logo.jpg"
-                     class="img-responsive center-block"
-                     alt="Laboratoire Galaxy-Swiss Bourdin"
-                     title="Laboratoire Galaxy-Swiss Bourdin">
-            </h1>
-        </div>
+        
             

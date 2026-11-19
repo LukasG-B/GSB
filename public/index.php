@@ -25,29 +25,45 @@ session_start();
 
 $pdo = PdoGsb::getPdoGsb();
 $estConnecte = Utilitaires::estConnecte();
+$estConnecteComptable=Utilitaires::estConnecteComptable();
 
-require PATH_VIEWS . 'v_entete.php';
+/*require PATH_VIEWS . 'v_entete.php';*/
 
 $uc = filter_input(INPUT_GET, 'uc', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-if ($uc && !$estConnecte) {
+if ( $uc && !$estConnecte) {
     $uc = 'connexion';
-} elseif (empty($uc)) {
+} elseif ($uc == 'accueilComptable'){
+    require PATH_VIEWS . 'v_enteteComptable.php';
+} elseif (empty($uc) ) {
+    require PATH_VIEWS . 'v_entete.php';
     $uc = 'accueil';
+} elseif (!empty($uc)) {
+    require PATH_VIEWS . 'v_entete.php';
 }
 
 switch ($uc) {
     case 'connexion':
         include PATH_CTRLS . 'c_connexion.php';
+        include PATH_VIEWS . 'v_entete.php';
         break;
     case 'accueil':
         include PATH_CTRLS . 'c_accueil.php';
+        break;
+    case'accueilComptable':
+        include PATH_CTRLS . 'c_accueilComptable.php';
         break;
     case 'gererFrais':
         include PATH_CTRLS . 'c_gererFrais.php';
         break;
     case 'etatFrais':
         include PATH_CTRLS . 'c_etatFrais.php';
+        break;
+    case 'validerFrais':
+        include PATH_CTRLS . 'c_validerFrais.php';
+        break;
+    case 'suiviFrais':
+        include PATH_CTRLS . 'c_suiviFrais.php';
         break;
     case 'deconnexion':
         include PATH_CTRLS . 'c_deconnexion.php';
