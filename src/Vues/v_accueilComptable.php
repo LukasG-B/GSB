@@ -17,7 +17,7 @@
 
 ?>
 
-<div id="accueilComptable">
+<div id="accueil">
     <h2>
         Gestion des frais<small class="fs-4 fw-normal text-secondary">  - Comptable : 
             <?= $_SESSION['prenom'] . ' ' . $_SESSION['nom'] ?></small>

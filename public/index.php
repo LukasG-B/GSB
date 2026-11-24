@@ -35,6 +35,11 @@ if ( $uc && !$estConnecte) {
     $uc = 'connexion';
 } elseif ($uc == 'accueilComptable'){
     require PATH_VIEWS . 'v_enteteComptable.php';
+    
+}  elseif ($uc == 'validerFrais'){
+  require PATH_VIEWS . 'v_enteteComptable.php';
+}elseif ($uc == 'suiviFrais'){
+  require PATH_VIEWS . 'v_enteteComptable.php';
 } elseif (empty($uc) ) {
     require PATH_VIEWS . 'v_entete.php';
     $uc = 'accueil';
@@ -44,8 +49,9 @@ if ( $uc && !$estConnecte) {
 
 switch ($uc) {
     case 'connexion':
-        include PATH_CTRLS . 'c_connexion.php';
         include PATH_VIEWS . 'v_entete.php';
+        include PATH_CTRLS . 'c_connexion.php';
+        
         break;
     case 'accueil':
         include PATH_CTRLS . 'c_accueil.php';

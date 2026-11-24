@@ -44,7 +44,7 @@
                 </h1>
             </div>
        
-            
+            <hr>
                 <ul  class="nav nav-pills flex-column mb-auto "> 
                     
                     <li <?php if ($uc  == 'accueil') { ?>class="nav-link active text-white " <?php } ?>>
