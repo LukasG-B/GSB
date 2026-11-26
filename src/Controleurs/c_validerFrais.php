@@ -18,5 +18,23 @@ switch ($action){
                 $pdo->getLaRechercheDenom($recherche);
                 }
                 require PATH_VIEWS . 'v_validerFrais.php';
-                break;
-}
+               
+        
+        case 'afficherFraisVisiteur':
+            $idVisiteurSelectionne = filter_input(INPUT_GET, 'choixVisiteur', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $lemois= filter_input(INPUT_GET, 'listMois', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $lesMois = $pdo->getLesMoisDispo($idVisiteurSelectionne);/*à faire*/
+            $moisASelectionner=$lemois;
+            $lesFraisHorsForfait=$pdo->getLesFraisHorsForfait($idVisiteurSelectionne, $lemois);
+            $lesFraisForfait=$pdo->getLesFraisForfait($idVisiteurSelectionne, $lemois);
+            $lesInfosFicheFrais= $pdo->getLesInfosFichesFrais($idVisiteurSelectionne,$lemois);
+            $numAnnee=substr($lemois,0,4);
+            $numMois=substr($lemois,4,2);
+            $libEtat= $lesInfosFicheFrais['libEtat'];
+            $montantValide= $lesInfosFicheFrais['montantValide'];
+            $nbJustificatifs=$lesInfosFicheFrais['nbjustificatifs'];
+            $dateModif= Utilitaires::dateAnglaisVersFrancais($lesInfosFicheFrais['dateModif']);
+            require PATH_VIEWS . 'v_listeFraisCompatble.php';
+            break;
+    }
+            
