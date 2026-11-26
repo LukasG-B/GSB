@@ -123,6 +123,15 @@ class PdoGsb
     }
     
     */
+    public function getLaRechercheDenom($recherche){
+         $requetePrepare = $this->connexion->prepare(
+                'SELECT id, nom, prenom FROM visiteur WHERE nom like :unerecherche'
+        );
+        $recherche= "%".$recherche."%";
+        $requetePrepare->bindParam(':unerecherche', $recherche, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        return $requetePrepare->fetchAll();
+    }
     
     /**
      * Retourne sous forme d'un tableau associatif toutes les lignes de frais

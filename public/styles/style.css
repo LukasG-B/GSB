@@ -55,3 +55,11 @@ code {
     display: block;
    margin : auto;
 }
+#acComptable{
+    background-color:#ff8317;
+}
+.bg-primary{
+    --bs-bg-opacity: 1;
+    background-color: #ff8317;
+
+}

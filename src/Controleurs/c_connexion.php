@@ -42,9 +42,11 @@ switch ($action) {
             Utilitaires::connecter($id, $nom, $prenom);
            if ($utilisateur['role'] == 'visiteur') {
                header('Location: index.php?uc=accueil');
+          
            }
            else{
                header('Location: index.php?uc=accueilComptable');
+      
            }
         }
         break;
