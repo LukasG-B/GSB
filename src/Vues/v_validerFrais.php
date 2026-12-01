@@ -18,7 +18,58 @@ use Outils\Utilitaires;
 ?>
 
 <div class="container-fluid">
-    <h2>Validation des fiches de frais</h2>
+  
+
+    <!-- Sélection du visiteur et du mois -->
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h3 class="panel-title"><span class="glyphicon glyphicon-user"></span> Sélectionner un visiteur et un mois</h3>
+        </div>
+        <div class="panel-body">
+            <form id="formSelection" method="post" action="index.php?uc=validerFrais&action=afficherFraisVisiteur" class="form-horizontal">
+                <div class="form-group">
+                    <label for="choixVisiteur" class="col-sm-2 control-label">Choisir le visiteur :</label>
+                    <div class="col-sm-5">
+                        <input type="text" id="rechercheVisiteur" class="form-control" placeholder="Taper le nom pour filtrer" style="margin-bottom: 5px;">
+                        <select id="choixVisiteur" name="choixVisiteur" class="form-control" onchange="this.form.submit()">
+                            <option value="">Sélectionner un visiteur </option>
+                            <?php foreach ($lesVisiteurs as $unVisiteur) {
+                                $idV = $unVisiteur['id'];
+                                $nomPrenom = $unVisiteur['nom'] . ' ' . $unVisiteur['prenom'];
+                                $selected = ($idV === $idVisiteurSelectionne) ? 'selected' : '';
+                            ?>
+                                <option value="<?php echo htmlspecialchars($idV) ?>" <?php echo $selected ?>>
+                                    <?php echo htmlspecialchars($nomPrenom) ?>
+                                </option>
+                            <?php } ?>
+                        </select>
+                    </div>
+
+                    <label for="listMois" class="col-sm-1 control-label">Mois :</label>
+                    <div class="col-sm-3">
+                        <select id="listMois" name="listMois" class="form-control" onchange="this.form.submit()">
+                            <?php if (empty($lesMois)) { ?>
+                                <option value="">Aucun mois disponible</option>
+                            <?php } else {
+                                foreach ($lesMois as $unMois) {
+                                    $valMois = $unMois['mois'];
+                                    $libMois = $unMois['numMois'] . '/' . $unMois['numAnnee'];
+                                    $selectedMois = ($valMois === $leMois) ? 'selected' : '';
+                            ?>
+                                    <option value="<?php echo htmlspecialchars($valMois) ?>" <?php echo $selectedMois ?>>
+                                        <?php echo htmlspecialchars($libMois) ?>
+                                    </option>
+                            <?php }
+                            } ?>
+                        </select>
+                    </div>
+                    
+                    <div class="col-sm-1">
+                        <button type="submit" id="btn-HF" class="btn btn-primary" title="Afficher la fiche">Afficher</button>
+                    </div>
+                </div>
+            </form>
+              <h2>Valider la fiche de frais</h2>
 
     <!-- Affichage des messages d'erreur -->
     <?php if (Utilitaires::nbErreurs() > 0) { ?>
@@ -37,60 +88,10 @@ use Outils\Utilitaires;
             <?php } ?>
         </div>
     <?php } ?>
-
-    <!-- 1. Sélection du visiteur et du mois -->
-    <div class="panel panel-primary">
-        <div class="panel-heading">
-            <h3 class="panel-title"><span class="glyphicon glyphicon-user"></span> Sélectionner un visiteur et un mois</h3>
-        </div>
-        <div class="panel-body">
-            <form id="formSelection" method="post" action="index.php?uc=validerFrais&action=afficherFraisVisiteur" class="form-horizontal">
-                <div class="form-group">
-                    <label for="choixVisiteur" class="col-sm-2 control-label">Choisir le visiteur :</label>
-                    <div class="col-sm-5">
-                        <input type="text" id="rechercheVisiteur" class="form-control" placeholder="Taper le nom pour filtrer..." style="margin-bottom: 5px;">
-                        <select id="choixVisiteur" name="choixVisiteur" class="form-control" onchange="this.form.submit()">
-                            <option value="">-- Sélectionner un visiteur --</option>
-                            <?php foreach ($lesVisiteurs as $unVisiteur) {
-                                $idV = $unVisiteur['id'];
-                                $nomPrenom = $unVisiteur['nom'] . ' ' . $unVisiteur['prenom'];
-                                $selected = ($idV === $idVisiteurSelectionne) ? 'selected' : '';
-                            ?>
-                                <option value="<?php echo htmlspecialchars($idV) ?>" <?php echo $selected ?>>
-                                    <?php echo htmlspecialchars($nomPrenom) ?>
-                                </option>
-                            <?php } ?>
-                        </select>
-                    </div>
-
-                    <label for="listMois" class="col-sm-1 control-label">Mois :</label>
-                    <div class="col-sm-3">
-                        <select id="listMois" name="listMois" class="form-control" onchange="this.form.submit()">
-                            <?php if (empty($lesMois)) { ?>
-                                <option value="">-- Aucun mois disponible --</option>
-                            <?php } else {
-                                foreach ($lesMois as $unMois) {
-                                    $valMois = $unMois['mois'];
-                                    $libMois = $unMois['numMois'] . '/' . $unMois['numAnnee'];
-                                    $selectedMois = ($valMois === $leMois) ? 'selected' : '';
-                            ?>
-                                    <option value="<?php echo htmlspecialchars($valMois) ?>" <?php echo $selectedMois ?>>
-                                        <?php echo htmlspecialchars($libMois) ?>
-                                    </option>
-                            <?php }
-                            } ?>
-                        </select>
-                    </div>
-
-                    <div class="col-sm-1">
-                        <button type="submit" class="btn btn-primary" title="Afficher la fiche">Afficher</button>
-                    </div>
-                </div>
-            </form>
         </div>
     </div>
 
-    <!-- 2. Affichage et validation de la fiche de frais -->
+    <!-- Affichage et validation de la fiche de frais -->
     <?php if ($ficheExiste) { ?>
         <hr>
         <div class="row">
@@ -137,10 +138,10 @@ use Outils\Utilitaires;
                         <?php } ?>
                     </div>
 
-                    <button class="btn btn-success" type="submit">
+                    <button class="btn btn-success" type="submit" id ="btn-HF">
                         <span class="glyphicon glyphicon-ok"></span> Corriger
                     </button>
-                    <button class="btn btn-danger" type="reset">
+                    <button class="btn btn-danger" id="btn-HF" type="reset">
                         <span class="glyphicon glyphicon-remove"></span> Réinitialiser
                     </button>
                 </form>
@@ -148,21 +149,23 @@ use Outils\Utilitaires;
         </div>
 
         <!-- Descriptif des éléments hors forfait -->
-        <div class="panel panel-info">
-            <div class="panel-heading">
-                <h4 class="panel-title"><span class="glyphicon glyphicon-tags"></span> Descriptif des éléments hors forfait</h4>
+        <div class="card" style="border-color:#ff8317" >
+            <div class="card-header " style="background-color:#ff8317; border-color:#ff8317">
+                
+                <h5 class="card-title text-light "><span class="glyphicon glyphicon-tags"></span> Descriptif des éléments hors forfait</h4>
             </div>
-            <div class="panel-body">
+            <div class="card-body">
                 <?php if (empty($lesFraisHorsForfait)) { ?>
                     <p class="text-muted">Aucun élément hors forfait pour cette fiche.</p>
                 <?php } else { ?>
-                    <table class="table table-bordered table-striped table-hover">
+                    <table class="table table-bordered table-striped table-hover" >
+                        
                         <thead>
                             <tr class="info">
                                 <th style="width: 15%;">Date</th>
                                 <th style="width: 45%;">Libellé</th>
-                                <th style="width: 15%;">Montant (€)</th>
-                                <th style="width: 25%;">Actions</th>
+                                <th style="width: 15%;">Montant </th>
+                                <th style="width: 30%;"></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -221,18 +224,15 @@ use Outils\Utilitaires;
             </div>
         </div>
 
-        <!-- 3. Validation finale de la fiche de frais -->
+        <!--  Validation de la fiche de frais -->
         <div class="panel panel-success">
-            <div class="panel-heading">
-                <h4 class="panel-title"><span class="glyphicon glyphicon-check"></span> Validation finale</h4>
-            </div>
             <div class="panel-body">
                 <form method="post" action="index.php?uc=validerFrais&action=validerFiche" class="form-horizontal">
                     <input type="hidden" name="choixVisiteur" value="<?php echo htmlspecialchars($idVisiteurSelectionne) ?>">
                     <input type="hidden" name="listMois" value="<?php echo htmlspecialchars($leMois) ?>">
 
                     <div class="form-group">
-                        <label for="nbJustificatifs" class="col-sm-3 control-label">Nombre de justificatifs pris en compte :</label>
+                        <label for="nbJustificatifs" class="col-sm-3 control-label">Nombre de justificatifs :</label>
                         <div class="col-sm-2">
                             <input type="number" id="nbJustificatifs" name="nbJustificatifs"
                                    value="<?php echo htmlspecialchars($nbJustificatifs) ?>"
@@ -242,11 +242,11 @@ use Outils\Utilitaires;
 
                     <div class="form-group">
                         <div class="col-sm-offset-3 col-sm-9">
-                            <button type="submit" class="btn btn-success"
+                            <button type="submit" id="btn-HF" class="btn btn-success"
                                     onclick="return confirm('Confirmez-vous la validation de cette fiche de frais ?');">
-                                <span class="glyphicon glyphicon-ok"></span> Valider la fiche de frais
+                                <span class="glyphicon glyphicon-ok"></span> Valider
                             </button>
-                            <button type="reset" class="btn btn-danger">
+                            <button type="reset" id="btn-HF" class="btn btn-danger">
                                 <span class="glyphicon glyphicon-remove"></span> Réinitialiser
                             </button>
                         </div>
@@ -263,7 +263,7 @@ use Outils\Utilitaires;
 
 </div>
 
-<!-- Script de filtrage instantané de la liste déroulante des visiteurs -->
+<!-- Script de filtre des visiteurs -->
 <script>
     document.getElementById('rechercheVisiteur')?.addEventListener('input', function() {
         var filtre = this.value.toLowerCase().trim();

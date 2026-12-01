@@ -56,10 +56,14 @@ code {
    margin : auto;
 }
 #acComptable{
-    background-color:#ff8317;
+    background-color: #ff8317;
 }
 .bg-primary{
     --bs-bg-opacity: 1;
-    background-color: #ff8317;
 
+
+}
+#btn-HF{
+    margin-top: 10px;
+    margin-bottom: 20px;
 }

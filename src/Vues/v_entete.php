@@ -84,11 +84,11 @@
 
         </div>
 
-
+</body>
         <?php
     }
         ?>   
         
         <div class="container pt-5 pb-4">
         
-            
+
