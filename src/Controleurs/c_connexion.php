@@ -39,7 +39,8 @@ switch ($action) {
             $id = $utilisateur['id'];
             $nom = $utilisateur['nom'];
             $prenom = $utilisateur['prenom'];
-            Utilitaires::connecter($id, $nom, $prenom);
+            $role = $utilisateur['role'];
+            Utilitaires::connecter($id, $nom, $prenom, $role);
            if ($utilisateur['role'] == 'visiteur') {
                header('Location: index.php?uc=accueil');
           

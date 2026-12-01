@@ -31,22 +31,27 @@ abstract class Utilitaires
     
     public static function estConnecteComptable(): bool
     {
-        return isset($_SESSION['idComptable']);
+        return isset($_SESSION['idComptable']) || (isset($_SESSION['role']) && $_SESSION['role'] === 'comptable');
     }
     /**
-     * Enregistre dans une variable session les infos d'un visiteur
+     * Enregistre dans une variable session les infos d'un utilisateur (visiteur ou comptable)
      *
-     * @param String $idVisiteur ID du visiteur
-     * @param String $nom        Nom du visiteur
-     * @param String $prenom     Prénom du visiteur
+     * @param String $id     ID de l'utilisateur
+     * @param String $nom    Nom de l'utilisateur
+     * @param String $prenom Prénom de l'utilisateur
+     * @param String $role   Rôle ('visiteur' ou 'comptable')
      *
-     * @return null
+     * @return void
      */
-    public static function connecter($id, $nom, $prenom): void
+    public static function connecter($id, $nom, $prenom, $role = 'visiteur'): void
     {
         $_SESSION['id'] = $id;
         $_SESSION['nom'] = $nom;
         $_SESSION['prenom'] = $prenom;
+        $_SESSION['role'] = $role;
+        if ($role === 'comptable') {
+            $_SESSION['idComptable'] = $id;
+        }
     }
 
     /**
@@ -252,6 +257,34 @@ abstract class Utilitaires
             return 0;
         } else {
             return count($_REQUEST['erreurs']);
+        }
+    }
+
+    /**
+     * Ajoute un message d'information ou de confirmation
+     *
+     * @param String $msg Libellé du message
+     * @return void
+     */
+    public static function ajouterMessage($msg): void
+    {
+        if (!isset($_REQUEST['messages'])) {
+            $_REQUEST['messages'] = array();
+        }
+        $_REQUEST['messages'][] = $msg;
+    }
+
+    /**
+     * Retourne le nombre de messages de succès/information
+     *
+     * @return int
+     */
+    public static function nbMessages(): int
+    {
+        if (!isset($_REQUEST['messages'])) {
+            return 0;
+        } else {
+            return count($_REQUEST['messages']);
         }
     }
 }
