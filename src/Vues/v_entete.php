@@ -18,7 +18,6 @@
 <!DOCTYPE html>
 <html>
     <head>
-    <div id="imgS">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta charset="UTF-8">
         <title>Intranet du Laboratoire Galaxy-Swiss Bourdin</title> 
@@ -27,18 +26,19 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="./styles/bootstrap/bootstrap.css" rel="stylesheet">
         <link href="./styles/style.css" rel="stylesheet">
-    </div>
-</head>
+    </head>
 <body>
     <?php
     $uc = filter_input(INPUT_GET, 'uc', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
     if ($estConnecte) {
         ?>
+    <!-- Conteneur flex principal (refermé dans v_pied.php) : étire la barre latérale sur toute la hauteur de la page -->
     <div class="d-flex">
-        <div class="d-flex flex-column flex-shrink-0 p-3 bg-body-tertiary" style="height:100vh; width: 320px"> 
+        <!-- min-height = 100vh moins les 60px du footer (margin-bottom du body), évite que la barre s'arrête à 1 écran sur les pages longues -->
+        <div class="d-flex flex-column flex-shrink-0 p-3 bg-body-tertiary" style="min-height: calc(100vh - 60px); width: 320px"> 
             <div class="col-md-4">
                 <h1>
-                    <img src="./images/logobg.png" class="img-responsive " 
+                    <img src="./images/logobg.png" class="img-fluid" 
                          alt="Laboratoire Galaxy-Swiss Bourdin" 
                          title="Laboratoire Galaxy-Swiss Bourdin">
                 </h1>
@@ -75,7 +75,7 @@
                     <hr>
                     <li <?php if ($uc == 'deconnexion') { ?>class="active"<?php } ?>>
                         <button>
-                        <a href="index.php?uc=deconnexion&action=demandeDeconnexion" class="nav-liv link-body-emphasis text-decoration-none  align-items-center  " class="bi bi-card-list">   
+                        <a href="index.php?uc=deconnexion&action=demandeDeconnexion" class="nav-liv link-body-emphasis text-decoration-none align-items-center bi bi-card-list">   
                             <strong>Déconnexion</strong> 
                         </a>
                         </button> 
@@ -84,7 +84,6 @@
 
         </div>
 
-</body>
         <?php
     }
         ?>   

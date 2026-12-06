@@ -31,16 +31,14 @@ $estConnecteComptable=Utilitaires::estConnecteComptable();
 
 $uc = filter_input(INPUT_GET, 'uc', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-if ( $uc && !$estConnecte) {
+if ($uc && !$estConnecte) {
     $uc = 'connexion';
-} elseif ($uc == 'accueilComptable'){
+} elseif ($estConnecteComptable) {
     require PATH_VIEWS . 'v_enteteComptable.php';
-    
-}  elseif ($uc == 'validerFrais'){
-  require PATH_VIEWS . 'v_enteteComptable.php';
-}elseif ($uc == 'suiviFrais'){
-  require PATH_VIEWS . 'v_enteteComptable.php';
-} elseif (empty($uc) ) {
+    if (empty($uc)) {
+        $uc = 'accueilComptable';
+    }
+} elseif (empty($uc)) {
     require PATH_VIEWS . 'v_entete.php';
     $uc = 'accueil';
 } elseif (!empty($uc)) {

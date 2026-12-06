@@ -17,7 +17,10 @@
  */
 
 ?>
-        </div>
+        </div><!-- Fin .container -->
+        <?php if (!empty($estConnecte)) { ?>
+        </div><!-- Fin .d-flex ouvert dans v_entete / v_enteteComptable -->
+        <?php } ?>
 		<footer class="footer">
 			<div class="container">
 				<p class="text-muted">© GSB 2027</p>

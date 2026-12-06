@@ -16,6 +16,11 @@
 use Outils\Utilitaires;
 
 // Sécurité : vérifier que l'utilisateur est bien un comptable
+if (!Utilitaires::estConnecteComptable()) {
+    Utilitaires::ajouterErreur('Accès réservé aux comptables.');
+    include PATH_VIEWS . 'v_erreurs.php';
+    return;
+}
 
 $action = filter_input(INPUT_GET, 'action', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 if (empty($action)) {
@@ -53,7 +58,7 @@ switch ($action) {
         $dateHF = filter_input(INPUT_POST, 'dateHF', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $montantHF = filter_input(INPUT_POST, 'montantHF', FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
 
-        if ($idFrais && $libelleHF && $dateHF && $montantHF) {
+        if ($idFrais && $libelleHF !== null && $libelleHF !== '' && $dateHF && $montantHF !== null && $montantHF !== false && $montantHF !== '') {
             Utilitaires::valideInfosFrais($dateHF, $libelleHF, $montantHF);
             if (Utilitaires::nbErreurs() === 0) {
                 $pdo->majFraisHorsForfait((int) $idFrais, $libelleHF, $dateHF, (float) $montantHF);
