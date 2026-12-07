@@ -19,7 +19,7 @@
 ?>
 <div class="row">    
     <h2>Renseigner ma fiche de frais du mois 
-        <?php echo $numMois . '-' . $numAnnee ?>
+        <?php echo htmlspecialchars($numMois . '-' . $numAnnee) ?>
     </h2>
     <h3>Eléments forfaitisés</h3>
     <div class="col-md-4">
@@ -34,9 +34,9 @@
                     <div class="mb-3">
                         <label for="idFrais_<?php echo htmlspecialchars($idFrais) ?>" class="form-label"><?php echo $libelle ?></label>
                         <input type="text" id="idFrais_<?php echo htmlspecialchars($idFrais) ?>" 
-                               name="lesFrais[<?php echo $idFrais ?>]"
+                               name="lesFrais[<?php echo htmlspecialchars($idFrais) ?>]"
                                size="10" maxlength="5" 
-                               value="<?php echo $quantite ?>" 
+                               value="<?php echo htmlspecialchars($quantite) ?>" 
                                class="form-control">
                     </div>
                     <?php

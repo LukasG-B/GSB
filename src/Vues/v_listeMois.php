@@ -35,13 +35,13 @@
                         $numMois = $unMois['numMois'];
                         if ($mois == $moisASelectionner) {
                             ?>
-                            <option selected value="<?php echo $mois ?>">
-                                <?php echo $numMois . '/' . $numAnnee ?> </option>
+                            <option selected value="<?php echo htmlspecialchars($mois) ?>">
+                                <?php echo htmlspecialchars($numMois . '/' . $numAnnee) ?> </option>
                             <?php
                         } else {
                             ?>
-                            <option value="<?php echo $mois ?>">
-                                <?php echo $numMois . '/' . $numAnnee ?> </option>
+                            <option value="<?php echo htmlspecialchars($mois) ?>">
+                                <?php echo htmlspecialchars($numMois . '/' . $numAnnee) ?> </option>
                             <?php
                         }
                     }

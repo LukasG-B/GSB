@@ -20,11 +20,11 @@
 <hr>
 <div class="card border-primary mb-3">
     <div class="card-header bg-primary text-light">Fiche de frais du mois 
-        <?php echo $numMois . '-' . $numAnnee ?> : </div>
+        <?php echo htmlspecialchars($numMois . '-' . $numAnnee) ?> : </div>
     <div class="card-body">
-        <strong><u>Etat :</u></strong> <?php echo $libEtat ?>
-        depuis le <?php echo $dateModif ?> <br> 
-        <strong><u>Montant validé :</u></strong> <?php echo $montantValide ?>
+        <strong><u>Etat :</u></strong> <?php echo htmlspecialchars($libEtat) ?>
+        depuis le <?php echo htmlspecialchars($dateModif) ?> <br> 
+        <strong><u>Montant validé :</u></strong> <?php echo htmlspecialchars($montantValide) ?>
     </div>
 </div>
 <div class="card border-info mb-3">
@@ -44,7 +44,7 @@
                 <?php
                 foreach ($lesFraisForfait as $unFraisForfait) {
                     $quantite = $unFraisForfait['quantite']; ?>
-                    <td class="qteForfait"><?php echo $quantite ?> </td>
+                    <td class="qteForfait"><?php echo htmlspecialchars($quantite) ?> </td>
                     <?php
                 }
                 ?>
@@ -54,7 +54,7 @@
 </div>
 <div class="card border-info mb-3">
     <div class="card-header bg-info-subtle">Descriptif des éléments hors forfait - 
-        <?php echo $nbJustificatifs ?> justificatifs reçus</div>
+        <?php echo htmlspecialchars($nbJustificatifs) ?> justificatifs reçus</div>
     <div class="table-responsive">
         <table class="table table-bordered mb-0">
             <tr>
@@ -68,9 +68,9 @@
                 $libelle = htmlspecialchars($unFraisHorsForfait['libelle']);
                 $montant = $unFraisHorsForfait['montant']; ?>
                 <tr>
-                    <td><?php echo $date ?></td>
+                    <td><?php echo htmlspecialchars($date) ?></td>
                     <td><?php echo $libelle ?></td>
-                    <td><?php echo $montant ?></td>
+                    <td><?php echo htmlspecialchars($montant) ?></td>
                 </tr>
                 <?php
             }

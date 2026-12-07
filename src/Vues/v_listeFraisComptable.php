@@ -7,7 +7,7 @@
 ?>
 <div>
     <h2>Renseigner ma fiche de frais du mois 
-        <?php echo $numMois . '-' . $numAnnee ?>
+        <?php echo htmlspecialchars($numMois . '-' . $numAnnee) ?>
     </h2>
     <h3>Eléments forfaitisés</h3>
     <div class="col-md-4">
@@ -22,9 +22,9 @@
                     <div class="mb-3">
                         <label for="idFrais_<?php echo htmlspecialchars($idFrais) ?>" class="form-label"><?php echo $libelle ?></label>
                         <input type="text" id="idFrais_<?php echo htmlspecialchars($idFrais) ?>" 
-                               name="lesFrais[<?php echo $idFrais ?>]"
+                               name="lesFrais[<?php echo htmlspecialchars($idFrais) ?>]"
                                size="10" maxlength="5" 
-                               value="<?php echo $quantite ?>" 
+                               value="<?php echo htmlspecialchars($quantite) ?>" 
                                class="form-control">
                     </div>
                     <?php
@@ -58,11 +58,11 @@
                             $montant = $unFraisHorsForfait['montant'];
                             $id = $unFraisHorsForfait['id']; ?>           
                             <tr>
-                                <td> <?php echo $date ?></td>
+                                <td> <?php echo htmlspecialchars($date) ?></td>
                                 <td> <?php echo $libelle ?></td>
-                                <td><?php echo $montant ?></td>
+                                <td><?php echo htmlspecialchars($montant) ?></td>
                                 <td>
-                                    <a href="index.php?uc=gererFrais&action=supprimerFrais&idFrais=<?php echo $id ?>" 
+                                    <a href="index.php?uc=gererFrais&action=supprimerFrais&idFrais=<?php echo htmlspecialchars($id) ?>" 
                                        onclick="return confirm('Voulez-vous vraiment supprimer ce frais?');">
                                         Supprimer ce frais
                                     </a>

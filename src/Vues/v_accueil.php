@@ -23,7 +23,7 @@
 <div id="accueil">
     <h2>
         Gestion des frais<small class="fs-4 fw-normal text-secondary">  - Visiteur : 
-            <?= $_SESSION['prenom'] . ' ' . $_SESSION['nom'] ?></small>
+            <?= htmlspecialchars($_SESSION['prenom'] . ' ' . $_SESSION['nom']) ?></small>
     </h2>
 </div>
 <div class="row">

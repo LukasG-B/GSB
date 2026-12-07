@@ -40,11 +40,11 @@
                         $montant = $unFraisHorsForfait['montant'];
                         $id = $unFraisHorsForfait['id']; ?>           
                         <tr>
-                            <td> <?php echo $date ?></td>
+                            <td> <?php echo htmlspecialchars($date) ?></td>
                             <td> <?php echo $libelle ?></td>
-                            <td><?php echo $montant ?></td>
+                            <td><?php echo htmlspecialchars($montant) ?></td>
                             <td>
-                                <a href="index.php?uc=gererFrais&action=supprimerFrais&idFrais=<?php echo $id ?>" 
+                                <a href="index.php?uc=gererFrais&action=supprimerFrais&idFrais=<?php echo htmlspecialchars($id) ?>" 
                                    onclick="return confirm('Voulez-vous vraiment supprimer ce frais?');">
                                     Supprimer ce frais
                                 </a>
