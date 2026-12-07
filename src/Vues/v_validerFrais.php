@@ -19,7 +19,7 @@ use Outils\Utilitaires;
 
 <div class="container-fluid">
 
-    <!-- Sélection du visiteur et du mois -->
+    <!-- Sélection du visiteur et du mois + utilisation du script -->
     <div class="mb-3">
         <div class="mb-2">
             <h3>Sélectionner un visiteur et un mois</h3>
@@ -98,14 +98,15 @@ use Outils\Utilitaires;
             <div class="col-md-12">
                 <h3>
                     Fiche de frais du mois <?php echo htmlspecialchars($numMois . '/' . $numAnnee) ?>
-                    <small class="text-body-secondary">
-                        - État : <span class="badge <?php echo ($idEtat === 'VA') ? 'bg-success' : (($idEtat === 'CL') ? 'bg-warning text-dark' : 'bg-secondary') ?>">
+                    
+                    
+                        - État : <span class="badge <?php echo ($idEtat === 'VA') ? 'bg-success' : (($idEtat === 'CL') ? 'bg-warning ' : 'bg-secondary') ?>">
                             <?php echo htmlspecialchars($libEtat) ?>
                         </span>
                         <?php if (!empty($dateModif)) { ?>
                             (Dernière modification le <?php echo htmlspecialchars($dateModif) ?>)
                         <?php } ?>
-                    </small>
+                    
                 </h3>
             </div>
         </div>
@@ -194,7 +195,7 @@ use Outils\Utilitaires;
                                         <input type="text" form="<?php echo htmlspecialchars($formId) ?>" name="libelleHF" value="<?php echo htmlspecialchars($libelleHF) ?>"
                                                class="form-control form-control-sm" maxlength="100" <?php echo $estRefuse ? 'readonly' : '' ?> required>
                                         <?php if ($estRefuse) { ?>
-                                            <span class="badge bg-danger mt-1">Refusé (non pris en compte)</span>
+                                            <span class="badge bg-danger mt-1">(non pris en compte)</span>
                                         <?php } ?>
                                     </td>
                                     <td>

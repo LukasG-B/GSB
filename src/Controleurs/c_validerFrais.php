@@ -15,7 +15,7 @@
 
 use Outils\Utilitaires;
 
-// Sécurité : vérifier que l'utilisateur est bien un comptable
+// Vérifier que l'utilisateur est bien un comptable
 if (!Utilitaires::estConnecteComptable()) {
     Utilitaires::ajouterErreur('Accès réservé aux comptables.');
     include PATH_VIEWS . 'v_erreurs.php';
@@ -27,7 +27,7 @@ if (empty($action)) {
     $action = 'validerFrais';
 }
 
-// Récupération des paramètres visiteur et mois (GET ou POST)
+// Récupération des paramètres visiteur et mois 
 $idVisiteurSelectionne = filter_input(INPUT_POST, 'choixVisiteur', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 if (!$idVisiteurSelectionne) {
     $idVisiteurSelectionne = filter_input(INPUT_GET, 'choixVisiteur', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -38,7 +38,7 @@ if (!$leMois) {
     $leMois = filter_input(INPUT_GET, 'listMois', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 }
 
-// Traitement des actions
+// Traitement des case
 switch ($action) {
     case 'corrigerFraisForfait':
         $lesFrais = filter_input(INPUT_POST, 'lesFrais', FILTER_DEFAULT, FILTER_FORCE_ARRAY);
@@ -70,7 +70,7 @@ switch ($action) {
         break;
 
     case 'refuserFraisHorsForfait':
-        // Tâche 4 : Marquer le libellé par "REFUSE : " sans le supprimer
+        //Marquer le libellé par "REFUSE : " sans le supprimer
         $idFrais = filter_input(INPUT_GET, 'idFrais', FILTER_SANITIZE_NUMBER_INT);
         if ($idFrais) {
             $pdo->refuserFraisHorsForfait((int) $idFrais);
@@ -79,7 +79,7 @@ switch ($action) {
         break;
 
     case 'validerFiche':
-        // Tâche 1 : Enregistrement du nombre de justificatifs, calcul du montant et passage à 'VA'
+        // Enregistrement du nombre de justificatifs, calcul du montant et passage à 'VA'
         $nbJustificatifs = filter_input(INPUT_POST, 'nbJustificatifs', FILTER_SANITIZE_NUMBER_INT);
         if ($idVisiteurSelectionne && $leMois) {
             if ($nbJustificatifs === null || $nbJustificatifs === false || !Utilitaires::estEntierPositif($nbJustificatifs)) {
@@ -93,11 +93,9 @@ switch ($action) {
         }
         break;
 
-    case 'validerFrais':
-    case 'selectionnerVisiteur':
-    case 'afficherFraisVisiteur':
+    
     default:
-        // Consultation / affichage par défaut
+        // affichage par défaut
         break;
 }
 
