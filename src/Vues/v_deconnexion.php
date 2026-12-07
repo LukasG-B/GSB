@@ -18,7 +18,7 @@
 
 ?>
 <!-- Redirection automatique vers la page de connexion après 5 secondes -->
-<meta http-equiv="refresh" content="5;url=index.php">
+<meta http-equiv="refresh" content="3;url=index.php">
 
 <div class="alert alert-info" role="alert">
     <p class="mb-0">
