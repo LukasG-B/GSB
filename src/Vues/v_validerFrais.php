@@ -25,18 +25,13 @@ use Outils\Utilitaires;
         <div>
             <form id="formSelection" method="post" action="index.php?uc=validerFrais&action=afficherFraisVisiteur">
                 <input type="hidden" name="ancienVisiteur" value="<?php echo htmlspecialchars((string) $idVisiteurSelectionne) ?>">
+                <input type="hidden" name="ancienneRecherche" value="<?php echo htmlspecialchars($rechercheVisiteur) ?>">
                 <div class="mb-3">
                     <label for="choixVisiteur" class="col-sm-2 form-label">Choisir le visiteur :</label>
                     <div class="col-sm-5">
-                        <div class="input-group mb-1">
-                            <input type="text" id="rechercheVisiteur" name="rechercheVisiteur"
-                                   value="<?php echo htmlspecialchars($rechercheVisiteur) ?>"
-                                   class="form-control" placeholder="Taper le nom pour filtrer">
-                            <button type="submit" formaction="index.php?uc=validerFrais&action=filtrerVisiteur"
-                                    class="btn btn-outline-secondary">
-                                Filtrer
-                            </button>
-                        </div>
+                        <input type="text" id="rechercheVisiteur" name="rechercheVisiteur"
+                               value="<?php echo htmlspecialchars($rechercheVisiteur) ?>"
+                               class="form-control mb-1" placeholder="Taper le nom pour filtrer">
                         <select id="choixVisiteur" name="choixVisiteur" class="form-select">
                             <option value="">Sélectionner un visiteur</option>
                             <?php foreach ($lesVisiteurs as $unVisiteur) {

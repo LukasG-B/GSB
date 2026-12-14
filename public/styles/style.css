@@ -46,22 +46,8 @@ code {
   margin-left: calc(-0.5 * var(--bs-gutter-x));
   
 }
-#imgS{
-    text-align: center;
-    justify-content: center;
-}
-.btn btn-lg btn-success{
-    justify-self:center;
-    display: block;
-   margin : auto;
-}
 #acComptable{
     background-color: #ff8317;
-}
-.bg-primary{
-    --bs-bg-opacity: 1;
-
-
 }
 .btn-hf{
     margin-top: 10px;

@@ -108,25 +108,13 @@ class PdoGsb
         return $requetePrepare->fetch();
     }
     
-   /* public function getInfosComptable($login, $mdp): array
-    {
-        $requetePrepare = $this->connexion->prepare(
-            'SELECT comptable.id AS id, comptable.nom AS nom, '
-            . 'comptable.prenom AS prenom '
-            . 'FROM comptable '
-            . 'WHERE comptable.login = :unLogin AND comptable.mdp = :unMdp'
-        );
-        $requetePrepare->bindParam(':unLogin', $login, PDO::PARAM_STR);
-        $requetePrepare->bindParam(':unMdp', $mdp, PDO::PARAM_STR);
-        $requetePrepare->execute();
-        return $requetePrepare->fetch();
-    }
-    
-    */
     public function getLaRechercheDenom($recherche)
     {
         $requetePrepare = $this->connexion->prepare(
-            'SELECT id, nom, prenom FROM visiteur WHERE nom like :unerecherche ORDER BY nom, prenom'
+            "SELECT id, nom, prenom FROM visiteur "
+            . "WHERE CONCAT(nom, ' ', prenom) LIKE :unerecherche "
+            . "OR CONCAT(prenom, ' ', nom) LIKE :unerecherche "
+            . 'ORDER BY nom, prenom'
         );
         $recherche = "%" . $recherche . "%";
         $requetePrepare->bindParam(':unerecherche', $recherche, PDO::PARAM_STR);
@@ -530,17 +518,6 @@ class PdoGsb
     }
 
     /**
-     * Alias de getLesMoisDisponibles
-     *
-     * @param string $idVisiteur ID du visiteur
-     * @return array
-     */
-    public function getLesMoisDispo($idVisiteur): array
-    {
-        return $this->getLesMoisDisponibles($idVisiteur);
-    }
-
-    /**
      * Modifie une ligne de frais hors forfait
      *
      * @param int    $idFrais  ID de la ligne hors forfait
@@ -728,27 +705,121 @@ class PdoGsb
     }
 
     /**
-     * Retourne toutes les fiches de frais correspondant à un état donné
+     * Retourne les visiteurs ayant au moins une fiche validée ('VA') ou mise en paiement ('MP')
      *
-     * @param String $idEtat Code de l'état ('VA', 'MP', etc.)
+     * @param String $recherche Texte optionnel sur le nom ou prénom
+     * @param String $mois      Mois optionnel au format aaaamm
      *
      * @return array
      */
-    public function getLesFichesParEtat($idEtat): array
+    public function getLesVisiteursSuiviPaiement($recherche = '', $mois = ''): array
+    {
+        $sql = 'SELECT DISTINCT visiteur.id, visiteur.nom, visiteur.prenom '
+            . 'FROM visiteur '
+            . 'INNER JOIN fichefrais ON visiteur.id = fichefrais.idvisiteur '
+            . "WHERE fichefrais.idetat IN ('VA', 'MP') ";
+
+        if ($recherche !== '') {
+            $sql .= "AND (CONCAT(visiteur.nom, ' ', visiteur.prenom) LIKE :uneRecherche "
+                . "OR CONCAT(visiteur.prenom, ' ', visiteur.nom) LIKE :uneRecherche) ";
+        }
+        if ($mois !== '') {
+            $sql .= 'AND fichefrais.mois = :unMois ';
+        }
+
+        $sql .= 'ORDER BY visiteur.nom, visiteur.prenom';
+
+        $requetePrepare = $this->connexion->prepare($sql);
+        if ($recherche !== '') {
+            $motCle = '%' . $recherche . '%';
+            $requetePrepare->bindParam(':uneRecherche', $motCle, PDO::PARAM_STR);
+        }
+        if ($mois !== '') {
+            $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        }
+        $requetePrepare->execute();
+        return $requetePrepare->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Retourne la liste des mois qui ont au moins une fiche validée ('VA') ou mise en paiement ('MP')
+     *
+     * @return array
+     */
+    public function getLesMoisSuiviPaiement(): array
     {
         $requetePrepare = $this->connexion->prepare(
-            'SELECT fichefrais.idvisiteur AS idVisiteur, visiteur.nom AS nom, '
+            'SELECT DISTINCT fichefrais.mois AS mois '
+            . 'FROM fichefrais '
+            . "WHERE fichefrais.idetat IN ('VA', 'MP') "
+            . 'ORDER BY fichefrais.mois DESC'
+        );
+        $requetePrepare->execute();
+        $lesMois = array();
+        while ($laLigne = $requetePrepare->fetch()) {
+            $mois = $laLigne['mois'];
+            $lesMois[] = array(
+                'mois' => $mois,
+                'numAnnee' => substr($mois, 0, 4),
+                'numMois' => substr($mois, 4, 2)
+            );
+        }
+        return $lesMois;
+    }
+
+    /**
+     * Retourne les fiches de frais validées ('VA') ou mises en paiement ('MP'),
+     * filtrées optionnellement par nom, mois, ID visiteur ou état précis
+     *
+     * @param String $rechercheVisiteur Nom ou prénom à rechercher
+     * @param String $mois              Mois au format aaaamm
+     * @param String $idVisiteur        ID exact du visiteur
+     * @param String $etat              Code état ('VA' ou 'MP') optionnel
+     *
+     * @return array
+     */
+    public function getLesFichesEnAttentePaiement($rechercheVisiteur = '', $mois = '', $idVisiteur = '', $etat = ''): array
+    {
+        $sql = 'SELECT fichefrais.idvisiteur AS idVisiteur, visiteur.nom AS nom, '
             . 'visiteur.prenom AS prenom, fichefrais.mois AS mois, '
             . 'fichefrais.montantvalide AS montantValide, '
             . 'fichefrais.datemodif AS dateModif, '
             . 'fichefrais.idetat AS idEtat, etat.libelle AS libEtat '
             . 'FROM fichefrais '
             . 'INNER JOIN visiteur ON fichefrais.idvisiteur = visiteur.id '
-            . 'INNER JOIN etat ON fichefrais.idetat = etat.id '
-            . 'WHERE fichefrais.idetat = :unIdEtat '
-            . 'ORDER BY fichefrais.mois DESC, visiteur.nom ASC, visiteur.prenom ASC'
-        );
-        $requetePrepare->bindParam(':unIdEtat', $idEtat, PDO::PARAM_STR);
+            . 'INNER JOIN etat ON fichefrais.idetat = etat.id ';
+
+        if ($etat !== '') {
+            $sql .= 'WHERE fichefrais.idetat = :unEtat ';
+        } else {
+            $sql .= "WHERE fichefrais.idetat IN ('VA', 'MP') ";
+        }
+
+        if ($idVisiteur !== '') {
+            $sql .= 'AND fichefrais.idvisiteur = :unIdVisiteur ';
+        } elseif ($rechercheVisiteur !== '') {
+            $sql .= "AND (CONCAT(visiteur.nom, ' ', visiteur.prenom) LIKE :uneRecherche "
+                . "OR CONCAT(visiteur.prenom, ' ', visiteur.nom) LIKE :uneRecherche) ";
+        }
+        if ($mois !== '') {
+            $sql .= 'AND fichefrais.mois = :unMois ';
+        }
+
+        $sql .= 'ORDER BY fichefrais.mois DESC, visiteur.nom ASC, visiteur.prenom ASC';
+
+        $requetePrepare = $this->connexion->prepare($sql);
+        if ($etat !== '') {
+            $requetePrepare->bindParam(':unEtat', $etat, PDO::PARAM_STR);
+        }
+        if ($idVisiteur !== '') {
+            $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        } elseif ($rechercheVisiteur !== '') {
+            $motCle = '%' . $rechercheVisiteur . '%';
+            $requetePrepare->bindParam(':uneRecherche', $motCle, PDO::PARAM_STR);
+        }
+        if ($mois !== '') {
+            $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        }
         $requetePrepare->execute();
         return $requetePrepare->fetchAll(PDO::FETCH_ASSOC);
     }

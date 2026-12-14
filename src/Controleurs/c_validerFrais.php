@@ -25,9 +25,9 @@ if (!Utilitaires::estConnecteComptable()) {
     }
 
     $rechercheVisiteur = filter_input(INPUT_POST, 'rechercheVisiteur', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-    if ($rechercheVisiteur === null) {
-        $rechercheVisiteur = '';
-    }
+    $rechercheVisiteur = trim((string) $rechercheVisiteur);
+    $ancienneRecherche = filter_input(INPUT_POST, 'ancienneRecherche', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+    $ancienneRecherche = trim((string) $ancienneRecherche);
 
     $idVisiteurSelectionne = filter_input(INPUT_POST, 'choixVisiteur', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
     if (!$idVisiteurSelectionne) {
@@ -44,18 +44,23 @@ if (!Utilitaires::estConnecteComptable()) {
     }
 
     switch ($action) {
-        case 'filtrerVisiteur':
-            if ($rechercheVisiteur !== '') {
-                $lesVisiteurs = $pdo->getLaRechercheDenom($rechercheVisiteur);
-                if (count($lesVisiteurs) === 1) {
-                    $idVisiteurSelectionne = $lesVisiteurs[0]['id'];
-                    $leMois = '';
+        case 'afficherFraisVisiteur':
+            if ($rechercheVisiteur !== $ancienneRecherche) {
+                if ($rechercheVisiteur !== '') {
+                    $lesVisiteurs = $pdo->getLaRechercheDenom($rechercheVisiteur);
+                    if (count($lesVisiteurs) === 1) {
+                        $idVisiteurSelectionne = $lesVisiteurs[0]['id'];
+                        $leMois = '';
+                    } else {
+                        $idVisiteurSelectionne = '';
+                        $leMois = '';
+                        if (empty($lesVisiteurs)) {
+                            Utilitaires::ajouterErreur('Aucun visiteur trouvé pour cette recherche.');
+                        }
+                    }
                 } else {
-                    $idVisiteurSelectionne = '';
-                    $leMois = '';
+                    $lesVisiteurs = $pdo->getLesVisiteurs();
                 }
-            } else {
-                $lesVisiteurs = $pdo->getLesVisiteurs();
             }
             break;
 
@@ -157,7 +162,6 @@ if (!Utilitaires::estConnecteComptable()) {
                 $numMois = substr($leMois, 4, 2);
                 $libEtat = $lesInfosFicheFrais['libEtat'];
                 $idEtat = $lesInfosFicheFrais['idEtat'];
-                $montantValide = $lesInfosFicheFrais['montantValide'];
                 $nbJustificatifs = $lesInfosFicheFrais['nbJustificatifs'];
                 $dateModif = Utilitaires::dateAnglaisVersFrancais($lesInfosFicheFrais['dateModif']);
             }
