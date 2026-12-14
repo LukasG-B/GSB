@@ -32,9 +32,8 @@
     $uc = filter_input(INPUT_GET, 'uc', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
     if ($estConnecte) {
         ?>
-    <!-- Conteneur flex principal (refermé dans v_pied.php) : étire la barre latérale sur toute la hauteur de la page -->
     <div class="d-flex">
-        <!-- min-height = 100vh moins les 60px du footer (margin-bottom du body), évite que la barre s'arrête à 1 écran sur les pages longues -->
+        <!-- min-height - 60px pour descendre jusqu'au footer fixe sur toutes les pages -->
         <div class="d-flex flex-column flex-shrink-0 p-3 bg-body-tertiary" style="min-height: calc(100vh - 60px); width: 320px"> 
             <div class="col-md-4">
                 <h1>

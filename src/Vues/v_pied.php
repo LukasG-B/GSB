@@ -17,9 +17,9 @@
  */
 
 ?>
-        </div><!-- Fin .container -->
+        </div>
         <?php if (!empty($estConnecte)) { ?>
-        </div><!-- Fin .d-flex ouvert dans v_entete / v_enteteComptable -->
+        </div>
         <?php } ?>
 		<footer class="footer">
 			<div class="container">

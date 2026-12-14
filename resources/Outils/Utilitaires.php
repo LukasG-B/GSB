@@ -29,6 +29,11 @@ abstract class Utilitaires
         return isset($_SESSION['id']);
     }
     
+    /**
+     * Teste si l'utilisateur connecté possède le rôle comptable
+     *
+     * @return bool vrai ou faux
+     */
     public static function estConnecteComptable(): bool
     {
         return isset($_SESSION['idComptable']) || (isset($_SESSION['role']) && $_SESSION['role'] === 'comptable');

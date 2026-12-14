@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Vue Validation des fiches de frais (Rôle Comptable)
+ * Vue Validation des fiches de frais (Comptable)
  *
  * PHP Version 8
  *
  * @category  PPE
  * @package   GSB
- * @author    Lukas
+ * @author    Lukas Godayol-Bonay
  * @copyright 2026 Réseau CERTA
  * @license   Réseau CERTA
  * @version   GIT: <0>
@@ -18,19 +18,26 @@ use Outils\Utilitaires;
 ?>
 
 <div class="container-fluid">
-
-    <!-- Sélection du visiteur et du mois + utilisation du script -->
     <div class="mb-3">
         <div class="mb-2">
             <h3>Sélectionner un visiteur et un mois</h3>
         </div>
         <div>
             <form id="formSelection" method="post" action="index.php?uc=validerFrais&action=afficherFraisVisiteur">
+                <input type="hidden" name="ancienVisiteur" value="<?php echo htmlspecialchars((string) $idVisiteurSelectionne) ?>">
                 <div class="mb-3">
                     <label for="choixVisiteur" class="col-sm-2 form-label">Choisir le visiteur :</label>
                     <div class="col-sm-5">
-                        <input type="text" id="rechercheVisiteur" class="form-control" placeholder="Taper le nom pour filtrer" style="margin-bottom: 5px;">
-                        <select id="choixVisiteur" name="choixVisiteur" class="form-select" onchange="this.form.submit()">
+                        <div class="input-group mb-1">
+                            <input type="text" id="rechercheVisiteur" name="rechercheVisiteur"
+                                   value="<?php echo htmlspecialchars($rechercheVisiteur) ?>"
+                                   class="form-control" placeholder="Taper le nom pour filtrer">
+                            <button type="submit" formaction="index.php?uc=validerFrais&action=filtrerVisiteur"
+                                    class="btn btn-outline-secondary">
+                                Filtrer
+                            </button>
+                        </div>
+                        <select id="choixVisiteur" name="choixVisiteur" class="form-select">
                             <option value="">Sélectionner un visiteur</option>
                             <?php foreach ($lesVisiteurs as $unVisiteur) {
                                 $idV = $unVisiteur['id'];
@@ -46,7 +53,7 @@ use Outils\Utilitaires;
 
                     <label for="listMois" class="col-sm-1 form-label mt-2">Mois :</label>
                     <div class="col-sm-3">
-                        <select id="listMois" name="listMois" class="form-select" onchange="this.form.submit()">
+                        <select id="listMois" name="listMois" class="form-select">
                             <?php if (empty($lesMois)) { ?>
                                 <option value="">Aucun mois disponible</option>
                             <?php } else {
@@ -71,7 +78,6 @@ use Outils\Utilitaires;
 
             <h2>Valider la fiche de frais</h2>
 
-            <!-- Affichage des messages d'erreur -->
             <?php if (Utilitaires::nbErreurs() > 0) { ?>
                 <div class="alert alert-danger" role="alert">
                     <?php foreach ($_REQUEST['erreurs'] as $erreur) { ?>
@@ -80,7 +86,6 @@ use Outils\Utilitaires;
                 </div>
             <?php } ?>
 
-            <!-- Affichage des messages de succès -->
             <?php if (Utilitaires::nbMessages() > 0) { ?>
                 <div class="alert alert-success" role="alert">
                     <?php foreach ($_REQUEST['messages'] as $message) { ?>
@@ -91,27 +96,30 @@ use Outils\Utilitaires;
         </div>
     </div>
 
-    <!-- Affichage et validation de la fiche de frais -->
-    <?php if ($ficheExiste) { ?>
+    <?php if ($ficheExiste) {
+        if ($idEtat === 'VA') {
+            $classeEtat = 'bg-success';
+        } elseif ($idEtat === 'CL') {
+            $classeEtat = 'bg-warning';
+        } else {
+            $classeEtat = 'bg-secondary';
+        }
+    ?>
         <hr>
         <div class="row">
             <div class="col-md-12">
                 <h3>
                     Fiche de frais du mois <?php echo htmlspecialchars($numMois . '/' . $numAnnee) ?>
-                    
-                    
-                        - État : <span class="badge <?php echo ($idEtat === 'VA') ? 'bg-success' : (($idEtat === 'CL') ? 'bg-warning ' : 'bg-secondary') ?>">
-                            <?php echo htmlspecialchars($libEtat) ?>
-                        </span>
-                        <?php if (!empty($dateModif)) { ?>
-                            (Dernière modification le <?php echo htmlspecialchars($dateModif) ?>)
-                        <?php } ?>
-                    
+                    - État : <span class="badge <?php echo $classeEtat ?>">
+                        <?php echo htmlspecialchars($libEtat) ?>
+                    </span>
+                    <?php if (!empty($dateModif)) { ?>
+                        (Dernière modification le <?php echo htmlspecialchars($dateModif) ?>)
+                    <?php } ?>
                 </h3>
             </div>
         </div>
 
-        <!-- Éléments forfaitisés -->
         <div class="mb-3">
             <div class="mb-2">
                 <h4>Éléments forfaitisés</h4>
@@ -139,17 +147,12 @@ use Outils\Utilitaires;
                         <?php } ?>
                     </div>
 
-                    <button class="btn btn-success btn-hf" type="submit">
-                        Corriger
-                    </button>
-                    <button class="btn btn-danger btn-hf" type="reset">
-                        Réinitialiser
-                    </button>
+                    <button class="btn btn-success btn-hf" type="submit">Corriger</button>
+                    <button class="btn btn-danger btn-hf" type="reset">Réinitialiser</button>
                 </form>
             </div>
         </div>
 
-        <!-- Descriptif des éléments hors forfait -->
         <div class="card" style="border-color:#ff8317">
             <div class="card-header" style="background-color:#ff8317; border-color:#ff8317">
                 <h5 class="card-title text-light mb-0">Descriptif des éléments hors forfait</h5>
@@ -172,9 +175,9 @@ use Outils\Utilitaires;
                         <thead>
                             <tr>
                                 <th style="width: 15%;">Date</th>
-                                <th style="width: 45%;">Libellé</th>
+                                <th style="width: 40%;">Libellé</th>
                                 <th style="width: 15%;">Montant</th>
-                                <th style="width: 25%;"></th>
+                                <th style="width: 30%;"></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -212,9 +215,13 @@ use Outils\Utilitaires;
                                             </button>
                                             <a href="index.php?uc=validerFrais&action=refuserFraisHorsForfait&idFrais=<?php echo htmlspecialchars($idHF) ?>&choixVisiteur=<?php echo htmlspecialchars($idVisiteurSelectionne) ?>&listMois=<?php echo htmlspecialchars($leMois) ?>"
                                                class="btn btn-danger btn-sm"
-                                               onclick="return confirm('Voulez-vous vraiment refuser ce frais hors forfait ?');"
                                                title="Refuser cette ligne">
                                                 Refuser
+                                            </a>
+                                            <a href="index.php?uc=validerFrais&action=reporterFraisHorsForfait&idFrais=<?php echo htmlspecialchars($idHF) ?>&choixVisiteur=<?php echo htmlspecialchars($idVisiteurSelectionne) ?>&listMois=<?php echo htmlspecialchars($leMois) ?>"
+                                               class="btn btn-info btn-sm"
+                                               title="Reporter au mois suivant">
+                                                Reporter
                                             </a>
                                         <?php } else { ?>
                                             <span class="text-danger"><em>Frais refusé</em></span>
@@ -228,7 +235,6 @@ use Outils\Utilitaires;
             </div>
         </div>
 
-        <!-- Validation de la fiche de frais -->
         <div class="mt-3">
             <form method="post" action="index.php?uc=validerFrais&action=validerFiche">
                 <input type="hidden" name="choixVisiteur" value="<?php echo htmlspecialchars($idVisiteurSelectionne) ?>">
@@ -245,8 +251,7 @@ use Outils\Utilitaires;
 
                 <div class="mb-3">
                     <div class="offset-sm-3 col-sm-9">
-                        <button type="submit" class="btn btn-success btn-hf"
-                                onclick="return confirm('Confirmez-vous la validation de cette fiche de frais ?');">
+                        <button type="submit" class="btn btn-success btn-hf">
                             Valider
                         </button>
                         <button type="reset" class="btn btn-danger btn-hf">
@@ -257,22 +262,10 @@ use Outils\Utilitaires;
             </form>
         </div>
 
-    <?php } elseif ($idVisiteurSelectionne && $leMois) { ?>
+    <?php } elseif ($idVisiteurSelectionne) { ?>
         <div class="alert alert-warning" role="alert">
-            Aucune fiche de frais trouvée pour ce visiteur pour le mois sélectionné.
+            Pas de fiche de frais pour ce visiteur ce mois
         </div>
     <?php } ?>
 
 </div>
-
-<!-- Script de filtre des visiteurs -->
-<script>
-    document.getElementById('rechercheVisiteur')?.addEventListener('input', function() {
-        var filtre = this.value.toLowerCase().trim();
-        var select = document.getElementById('choixVisiteur');
-        for (var i = 1; i < select.options.length; i++) {
-            var texte = select.options[i].text.toLowerCase();
-            select.options[i].style.display = texte.includes(filtre) ? '' : 'none';
-        }
-    });
-</script>
