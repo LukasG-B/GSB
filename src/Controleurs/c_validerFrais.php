@@ -13,6 +13,7 @@
  * @version   GIT: <0>
  */
 
+use Outils\PdfFicheFrais;
 use Outils\Utilitaires;
 
 if (!Utilitaires::estConnecteComptable()) {
@@ -69,6 +70,7 @@ if (!Utilitaires::estConnecteComptable()) {
             if ($idVisiteurSelectionne && $leMois && is_array($lesFrais)) {
                 if (Utilitaires::lesQteFraisValides($lesFrais)) {
                     $pdo->majFraisForfait($idVisiteurSelectionne, $leMois, $lesFrais);
+                    PdfFicheFrais::invaliderCache($idVisiteurSelectionne, $leMois);
                     Utilitaires::ajouterMessage('Les frais forfaitisés ont été mis à jour.');
                 } else {
                     Utilitaires::ajouterErreur('Les valeurs des frais doivent être numériques.');
@@ -86,6 +88,9 @@ if (!Utilitaires::estConnecteComptable()) {
                 Utilitaires::valideInfosFrais($dateHF, $libelleHF, $montantHF);
                 if (Utilitaires::nbErreurs() === 0) {
                     $pdo->majFraisHorsForfait((int) $idFrais, $libelleHF, $dateHF, (float) $montantHF);
+                    if ($idVisiteurSelectionne && $leMois) {
+                        PdfFicheFrais::invaliderCache($idVisiteurSelectionne, $leMois);
+                    }
                     Utilitaires::ajouterMessage('Le frais hors forfait a été modifié.');
                 }
             } else {
@@ -97,6 +102,9 @@ if (!Utilitaires::estConnecteComptable()) {
             $idFrais = filter_input(INPUT_GET, 'idFrais', FILTER_SANITIZE_NUMBER_INT);
             if ($idFrais) {
                 $pdo->refuserFraisHorsForfait((int) $idFrais);
+                if ($idVisiteurSelectionne && $leMois) {
+                    PdfFicheFrais::invaliderCache($idVisiteurSelectionne, $leMois);
+                }
                 Utilitaires::ajouterMessage('Le frais hors forfait a été refusé.');
             }
             break;
@@ -106,6 +114,12 @@ if (!Utilitaires::estConnecteComptable()) {
             if ($idFrais) {
                 $moisSuivant = $pdo->reporterFraisHorsForfait((int) $idFrais);
                 if ($moisSuivant) {
+                    if ($idVisiteurSelectionne && $leMois) {
+                        PdfFicheFrais::invaliderCache($idVisiteurSelectionne, $leMois);
+                    }
+                    if ($idVisiteurSelectionne) {
+                        PdfFicheFrais::invaliderCache($idVisiteurSelectionne, $moisSuivant);
+                    }
                     $moisAffiche = substr($moisSuivant, 4, 2) . '/' . substr($moisSuivant, 0, 4);
                     Utilitaires::ajouterMessage('Le frais hors forfait a été reporté sur le mois ' . $moisAffiche . '.');
                 } else {
@@ -123,6 +137,7 @@ if (!Utilitaires::estConnecteComptable()) {
                     $pdo->majNbJustificatifs($idVisiteurSelectionne, $leMois, (int) $nbJustificatifs);
                     $montantTotal = $pdo->calculerMontantTotal($idVisiteurSelectionne, $leMois);
                     $pdo->validerFicheFrais($idVisiteurSelectionne, $leMois, $montantTotal);
+                    PdfFicheFrais::invaliderCache($idVisiteurSelectionne, $leMois);
                     Utilitaires::ajouterMessage('La fiche de frais a été validée (montant : ' . number_format($montantTotal, 2, ',', ' ') . ' €).');
                 }
             }

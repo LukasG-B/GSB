@@ -15,6 +15,7 @@
  * @link      http://www.reseaucerta.org Contexte « Laboratoire GSB »
  */
 
+use Outils\PdfFicheFrais;
 use Outils\Utilitaires;
 
 $action = filter_input(INPUT_GET, 'action', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -44,4 +45,30 @@ switch ($action) {
         $nbJustificatifs = $lesInfosFicheFrais['nbJustificatifs'];
         $dateModif = Utilitaires::dateAnglaisVersFrancais($lesInfosFicheFrais['dateModif']);
         include PATH_VIEWS . 'v_etatFrais.php';
+        break;
+    case 'telechargerPdf':
+        $leMois = filter_input(INPUT_GET, 'mois', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $lesInfosFicheFrais = $leMois ? $pdo->getLesInfosFicheFrais($id, $leMois) : false;
+        if (!$leMois || !is_array($lesInfosFicheFrais)) {
+            header('Location: index.php?uc=etatFrais&action=selectionnerMois');
+            exit;
+        }
+        $cheminPdf = PdfFicheFrais::getCheminCache($id, $leMois);
+        if (!is_file($cheminPdf)) {
+            $lesFraisForfait = $pdo->getLesFraisForfait($id, $leMois);
+            $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($id, $leMois);
+            $montantTotal = $pdo->calculerMontantTotal($id, $leMois);
+            $cheminPdf = PdfFicheFrais::genererOuRecuperer(
+                $id,
+                $_SESSION['nom'],
+                $_SESSION['prenom'],
+                $leMois,
+                $lesInfosFicheFrais,
+                $lesFraisForfait,
+                $lesFraisHorsForfait,
+                $montantTotal
+            );
+        }
+        PdfFicheFrais::envoyerPdfAuNavigateur($cheminPdf, $leMois, $_SESSION['nom']);
+        break;
 }

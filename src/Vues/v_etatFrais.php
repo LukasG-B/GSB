@@ -19,8 +19,11 @@
 ?>
 <hr>
 <div class="card border-primary mb-3">
-    <div class="card-header bg-primary text-light">Fiche de frais du mois 
-        <?php echo htmlspecialchars($numMois . '-' . $numAnnee) ?> : </div>
+    <div class="card-header bg-primary text-light d-flex justify-content-between align-items-center">
+        <span>Fiche de frais du mois <?php echo htmlspecialchars($numMois . '-' . $numAnnee) ?> :</span>
+        <a href="index.php?uc=etatFrais&action=telechargerPdf&mois=<?php echo htmlspecialchars($leMois) ?>"
+           class="btn btn-light btn-sm">Télécharger PDF</a>
+    </div>
     <div class="card-body">
         <strong><u>Etat :</u></strong> <?php echo htmlspecialchars($libEtat) ?>
         depuis le <?php echo htmlspecialchars($dateModif) ?> <br> 

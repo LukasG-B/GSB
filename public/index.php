@@ -28,6 +28,12 @@ $estConnecte = Utilitaires::estConnecte();
 $estConnecteComptable=Utilitaires::estConnecteComptable();
 
 $uc = filter_input(INPUT_GET, 'uc', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$action = filter_input(INPUT_GET, 'action', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+if ($uc === 'etatFrais' && $action === 'telechargerPdf' && $estConnecte) {
+    include PATH_CTRLS . 'c_etatFrais.php';
+    exit;
+}
 
 if ($uc && !$estConnecte) {
     $uc = 'connexion';

@@ -13,6 +13,7 @@
  * @version   GIT: <0>
  */
 
+use Outils\PdfFicheFrais;
 use Outils\Utilitaires;
 
 if (!Utilitaires::estConnecteComptable()) {
@@ -83,6 +84,7 @@ if (!Utilitaires::estConnecteComptable()) {
             $m = filter_input(INPUT_POST, 'detailMois', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             if ($v && $m) {
                 $pdo->majEtatFicheFrais($v, $m, 'MP');
+                PdfFicheFrais::invaliderCache($v, $m);
                 $detailVisiteur = $v;
                 $detailMois = $m;
                 Utilitaires::ajouterMessage('La fiche de frais a été mise en paiement.');
@@ -94,6 +96,7 @@ if (!Utilitaires::estConnecteComptable()) {
             $m = filter_input(INPUT_POST, 'detailMois', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             if ($v && $m) {
                 $pdo->majEtatFicheFrais($v, $m, 'RB');
+                PdfFicheFrais::invaliderCache($v, $m);
                 $detailVisiteur = $v;
                 $detailMois = $m;
                 Utilitaires::ajouterMessage('La fiche de frais a été marquée comme remboursée.');
@@ -110,6 +113,7 @@ if (!Utilitaires::estConnecteComptable()) {
                     $parties = explode('|', $uneFiche, 2);
                     if (count($parties) === 2 && $parties[0] !== '' && $parties[1] !== '') {
                         $pdo->majEtatFicheFrais($parties[0], $parties[1], $nouvelEtat);
+                        PdfFicheFrais::invaliderCache($parties[0], $parties[1]);
                         $nbModifiees++;
                     }
                 }

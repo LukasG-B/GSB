@@ -15,6 +15,7 @@
  * @link      http://www.reseaucerta.org Contexte « Laboratoire GSB »
  */
 
+use Outils\PdfFicheFrais;
 use Outils\Utilitaires;
 
 $id = $_SESSION['id'];
@@ -32,6 +33,7 @@ switch ($action) {
         $lesFrais = filter_input(INPUT_POST, 'lesFrais', FILTER_DEFAULT, FILTER_FORCE_ARRAY);
         if (Utilitaires::lesQteFraisValides($lesFrais)) {
             $pdo->majFraisForfait($id, $mois, $lesFrais);
+            PdfFicheFrais::invaliderCache($id, $mois);
         } else {
             Utilitaires::ajouterErreur('Les valeurs des frais doivent être numériques');
             include PATH_VIEWS . 'v_erreurs.php';
@@ -48,11 +50,13 @@ switch ($action) {
             include PATH_VIEWS . 'v_erreurs.php';
         } else {
             $pdo->creeNouveauFraisHorsForfait($id, $mois, $libelle, $dateFrais, $montant);
+            PdfFicheFrais::invaliderCache($id, $mois);
         }
         break;
     case 'supprimerFrais':
         $idFrais = filter_input(INPUT_GET, 'idFrais', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $pdo->supprimerFraisHorsForfait($idFrais);
+        PdfFicheFrais::invaliderCache($id, $mois);
         break;
 }
 $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($id, $mois);
