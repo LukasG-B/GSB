@@ -24,17 +24,26 @@ CREATE TABLE IF NOT EXISTS etat (
   PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS vehicule (
+  id char(4) NOT NULL,
+  libelle varchar(40) NOT NULL,
+  montant decimal(5,3) NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS visiteur (
   id char(5) NOT NULL,
   nom char(30) DEFAULT NULL,
   prenom char(30)  DEFAULT NULL, 
   login char(20) DEFAULT NULL,
-  mdp char(20) DEFAULT NULL,
+  mdp varchar(255) DEFAULT NULL,
   adresse char(30) DEFAULT NULL,
   cp char(5) DEFAULT NULL,
   ville char(30) DEFAULT NULL,
   dateembauche date DEFAULT NULL,
-  PRIMARY KEY (id)
+  idvehicule char(4) DEFAULT '4CVD',
+  PRIMARY KEY (id),
+  FOREIGN KEY (idvehicule) REFERENCES vehicule(id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS fichefrais (
@@ -83,6 +92,12 @@ INSERT INTO etat (id, libelle) VALUES
 ('CR', 'Fiche créée, saisie en cours'),
 ('VA', 'Validée'),
 ('MP', 'Mise en paiement');
+
+INSERT INTO vehicule (id, libelle, montant) VALUES
+('4CVD', 'Véhicule 4CV Diesel', 0.529),
+('56CD', 'Véhicule 5/6CV Diesel', 0.606),
+('4CVE', 'Véhicule 4CV Essence', 0.636),
+('56CE', 'Véhicule 5/6CV Essence', 0.665);
 
 -- Récupération des utilisateurs
 INSERT INTO `visiteur` VALUES 

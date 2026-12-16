@@ -83,29 +83,54 @@ class PdoGsb
     }
 
     /**
-     * Retourne les informations d'un visiteur
+     * Retourne les informations d'un utilisateur (visiteur ou comptable) à partir de son login
      *
-     * @param String $login Login du visiteur
-     * @param String $mdp   Mot de passe du visiteur
+     * @param String $login Login de l'utilisateur
      *
-     * @return l'id, le nom et le prénom sous la forme d'un tableau associatif
+     * @return array|bool l'id, le nom, le prénom et le rôle sous la forme d'un tableau associatif, ou false
      */
-    public function getInfosRole($login, $mdp): array | bool
+    public function getInfosRole($login): array | bool
     {
         $requetePrepare = $this->connexion->prepare(
-            ' SELECT visiteur.id AS id, visiteur.nom AS nom, visiteur.prenom AS prenom, "visiteur" AS role '
+            'SELECT visiteur.id AS id, visiteur.nom AS nom, visiteur.prenom AS prenom, "visiteur" AS role '
             . 'FROM visiteur '
-            . 'WHERE visiteur.login = :unLogin AND visiteur.mdp = :unMdp '
+            . 'WHERE visiteur.login = :unLogin '
             . 'UNION '
             . 'SELECT comptable.id AS id, comptable.nom AS nom, comptable.prenom AS prenom, "comptable" AS role '
             . 'FROM comptable '
-            . 'WHERE comptable.login = :unLogin AND comptable.mdp= :unMdp '
+            . 'WHERE comptable.login = :unLogin'
         );
         $requetePrepare->bindParam(':unLogin', $login, PDO::PARAM_STR);
-        $requetePrepare->bindParam(':unMdp', $mdp, PDO::PARAM_STR);
- 
+
         $requetePrepare->execute();
         return $requetePrepare->fetch();
+    }
+
+    /**
+     * Retourne le mot de passe haché d'un utilisateur (visiteur ou comptable)
+     *
+     * @param String $login Login de l'utilisateur
+     *
+     * @return string|false Le hash stocké en base, ou false si le login est introuvable
+     */
+    public function getMdpRole($login): string | false
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT visiteur.mdp AS mdp '
+            . 'FROM visiteur '
+            . 'WHERE visiteur.login = :unLogin '
+            . 'UNION '
+            . 'SELECT comptable.mdp AS mdp '
+            . 'FROM comptable '
+            . 'WHERE comptable.login = :unLogin'
+        );
+        $requetePrepare->bindParam(':unLogin', $login, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        $ligne = $requetePrepare->fetch(PDO::FETCH_OBJ);
+        if (!$ligne || empty($ligne->mdp)) {
+            return false;
+        }
+        return $ligne->mdp;
     }
     
     public function getLaRechercheDenom($recherche)
@@ -204,11 +229,14 @@ class PdoGsb
         $requetePrepare = $this->connexion->prepare(
             'SELECT fraisforfait.id as idfrais, '
             . 'fraisforfait.libelle as libelle, '
-            . 'fraisforfait.montant as montant, '
+            . "CASE WHEN fraisforfait.id = 'KM' AND vehicule.montant IS NOT NULL "
+            . 'THEN vehicule.montant ELSE fraisforfait.montant END as montant, '
             . 'lignefraisforfait.quantite as quantite '
             . 'FROM lignefraisforfait '
             . 'INNER JOIN fraisforfait '
             . 'ON fraisforfait.id = lignefraisforfait.idfraisforfait '
+            . 'INNER JOIN visiteur ON visiteur.id = lignefraisforfait.idvisiteur '
+            . 'LEFT JOIN vehicule ON vehicule.id = visiteur.idvehicule '
             . 'WHERE lignefraisforfait.idvisiteur = :unIdVisiteur '
             . 'AND lignefraisforfait.mois = :unMois '
             . 'ORDER BY lignefraisforfait.idfraisforfait'
@@ -217,6 +245,61 @@ class PdoGsb
         $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
         $requetePrepare->execute();
         return $requetePrepare->fetchAll();
+    }
+
+    /**
+     * Retourne tous les types de véhicules disponibles avec leur tarif kilométrique
+     *
+     * @return array
+     */
+    public function getLesVehicules(): array
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT id, libelle, montant FROM vehicule ORDER BY montant ASC'
+        );
+        $requetePrepare->execute();
+        return $requetePrepare->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Retourne le véhicule déclaré par un visiteur (et son tarif kilométrique)
+     *
+     * @param String $idVisiteur ID du visiteur
+     *
+     * @return array|bool
+     */
+    public function getVehiculeVisiteur($idVisiteur): array | bool
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT vehicule.id, vehicule.libelle, vehicule.montant '
+            . 'FROM visiteur '
+            . 'INNER JOIN vehicule ON vehicule.id = visiteur.idvehicule '
+            . 'WHERE visiteur.id = :unIdVisiteur'
+        );
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        return $requetePrepare->fetch(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Met à jour le véhicule d'un visiteur
+     *
+     * @param String $idVisiteur ID du visiteur
+     * @param String $idVehicule Code du véhicule
+     *
+     * @return void
+     */
+    public function majVehiculeVisiteur($idVisiteur, $idVehicule): void
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'UPDATE visiteur '
+            . 'SET idvehicule = :unIdVehicule '
+            . 'WHERE id = :unIdVisiteur '
+            . 'AND EXISTS (SELECT 1 FROM vehicule WHERE id = :unIdVehicule)'
+        );
+        $requetePrepare->bindParam(':unIdVehicule', $idVehicule, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->execute();
     }
 
     /**
@@ -658,9 +741,15 @@ class PdoGsb
     public function calculerMontantTotal($idVisiteur, $mois): float
     {
         $requetePrepare = $this->connexion->prepare(
-            'SELECT SUM(lignefraisforfait.quantite * fraisforfait.montant) AS total '
+            'SELECT SUM('
+            . 'lignefraisforfait.quantite * ('
+            . "CASE WHEN fraisforfait.id = 'KM' AND vehicule.montant IS NOT NULL "
+            . 'THEN vehicule.montant ELSE fraisforfait.montant END'
+            . ')) AS total '
             . 'FROM lignefraisforfait '
             . 'INNER JOIN fraisforfait ON lignefraisforfait.idfraisforfait = fraisforfait.id '
+            . 'INNER JOIN visiteur ON visiteur.id = lignefraisforfait.idvisiteur '
+            . 'LEFT JOIN vehicule ON vehicule.id = visiteur.idvehicule '
             . 'WHERE lignefraisforfait.idvisiteur = :idVisiteur AND lignefraisforfait.mois = :mois'
         );
         $requetePrepare->bindParam(':idVisiteur', $idVisiteur, PDO::PARAM_STR);

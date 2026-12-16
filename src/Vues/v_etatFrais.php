@@ -13,7 +13,7 @@
  * @license   Réseau CERTA
  * @version   GIT: <0>
  * @link      http://www.reseaucerta.org Contexte « Laboratoire GSB »
- * @link      https://getbootstrap.com/docs/3.3/ Documentation Bootstrap v3
+ * @link      https://getbootstrap.com/docs/5.3/ Documentation Bootstrap v5
  */
 
 ?>
@@ -28,6 +28,11 @@
         <strong><u>Etat :</u></strong> <?php echo htmlspecialchars($libEtat) ?>
         depuis le <?php echo htmlspecialchars($dateModif) ?> <br> 
         <strong><u>Montant validé :</u></strong> <?php echo htmlspecialchars($montantValide) ?>
+        <?php if (!empty($vehiculeVisiteur) && is_array($vehiculeVisiteur)) { ?>
+            <br>
+            <strong><u>Véhicule déclaré :</u></strong>
+            <?php echo htmlspecialchars($vehiculeVisiteur['libelle'] . ' (' . number_format((float) $vehiculeVisiteur['montant'], 3, ',', ' ') . ' € / km)') ?>
+        <?php } ?>
     </div>
 </div>
 <div class="card border-info mb-3">

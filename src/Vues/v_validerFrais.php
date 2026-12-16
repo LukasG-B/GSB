@@ -124,6 +124,24 @@ use Outils\Utilitaires;
                     <input type="hidden" name="choixVisiteur" value="<?php echo htmlspecialchars($idVisiteurSelectionne) ?>">
                     <input type="hidden" name="listMois" value="<?php echo htmlspecialchars($leMois) ?>">
 
+                    <?php if (!empty($lesVehicules)) { ?>
+                        <div class="row mb-3">
+                            <div class="col-md-5">
+                                <label for="idVehicule" class="form-label">Véhicule du visiteur</label>
+                                <select id="idVehicule" name="idVehicule" class="form-select">
+                                    <?php foreach ($lesVehicules as $unVehicule) {
+                                        $idVehicule = $unVehicule['id'];
+                                        $selected = (!empty($vehiculeVisiteur) && is_array($vehiculeVisiteur) && $vehiculeVisiteur['id'] === $idVehicule) ? ' selected' : '';
+                                    ?>
+                                        <option value="<?php echo htmlspecialchars($idVehicule) ?>"<?php echo $selected ?>>
+                                            <?php echo htmlspecialchars($unVehicule['libelle']) ?>
+                                        </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                        </div>
+                    <?php } ?>
+
                     <div class="row">
                         <?php foreach ($lesFraisForfait as $unFrais) {
                             $idFrais = $unFrais['idfrais'];

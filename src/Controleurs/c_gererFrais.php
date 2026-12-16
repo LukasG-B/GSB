@@ -31,7 +31,11 @@ switch ($action) {
         break;
     case 'validerMajFraisForfait':
         $lesFrais = filter_input(INPUT_POST, 'lesFrais', FILTER_DEFAULT, FILTER_FORCE_ARRAY);
+        $idVehicule = filter_input(INPUT_POST, 'idVehicule', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         if (Utilitaires::lesQteFraisValides($lesFrais)) {
+            if (!empty($idVehicule)) {
+                $pdo->majVehiculeVisiteur($id, $idVehicule);
+            }
             $pdo->majFraisForfait($id, $mois, $lesFrais);
             PdfFicheFrais::invaliderCache($id, $mois);
         } else {
@@ -61,5 +65,7 @@ switch ($action) {
 }
 $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($id, $mois);
 $lesFraisForfait = $pdo->getLesFraisForfait($id, $mois);
+$lesVehicules = $pdo->getLesVehicules();
+$vehiculeVisiteur = $pdo->getVehiculeVisiteur($id);
 require PATH_VIEWS . 'v_listeFraisForfait.php';
 require PATH_VIEWS . 'v_listeFraisHorsForfait.php';

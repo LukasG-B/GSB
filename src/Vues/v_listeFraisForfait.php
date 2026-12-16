@@ -13,7 +13,7 @@
  * @license   Réseau CERTA
  * @version   GIT: <0>
  * @link      http://www.reseaucerta.org Contexte « Laboratoire GSB »
- * @link      https://getbootstrap.com/docs/3.3/ Documentation Bootstrap v3
+ * @link      https://getbootstrap.com/docs/5.3/ Documentation Bootstrap v5
  */
 
 ?>
@@ -25,7 +25,22 @@
     <div class="col-md-4">
         <form method="post" 
               action="index.php?uc=gererFrais&action=validerMajFraisForfait">
-            <fieldset>       
+            <fieldset>
+                <?php if (!empty($lesVehicules)) { ?>
+                    <div class="mb-3">
+                        <label for="idVehicule" class="form-label">Type de véhicule</label>
+                        <select id="idVehicule" name="idVehicule" class="form-select">
+                            <?php foreach ($lesVehicules as $unVehicule) {
+                                $idVehicule = $unVehicule['id'];
+                                $selected = (is_array($vehiculeVisiteur) && $vehiculeVisiteur['id'] === $idVehicule) ? ' selected' : '';
+                            ?>
+                                <option value="<?php echo htmlspecialchars($idVehicule) ?>"<?php echo $selected ?>>
+                                    <?php echo htmlspecialchars($unVehicule['libelle']) ?>
+                                </option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                <?php } ?>
                 <?php
                 foreach ($lesFraisForfait as $unFrais) {
                     $idFrais = $unFrais['idfrais'];

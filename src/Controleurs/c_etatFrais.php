@@ -38,6 +38,7 @@ switch ($action) {
         $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($id, $leMois);
         $lesFraisForfait = $pdo->getLesFraisForfait($id, $leMois);
         $lesInfosFicheFrais = $pdo->getLesInfosFicheFrais($id, $leMois);
+        $vehiculeVisiteur = $pdo->getVehiculeVisiteur($id);
         $numAnnee = substr($leMois, 0, 4);
         $numMois = substr($leMois, 4, 2);
         $libEtat = $lesInfosFicheFrais['libEtat'];

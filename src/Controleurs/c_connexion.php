@@ -29,9 +29,10 @@ switch ($action) {
     
     case 'valideConnexion':
         $login = filter_input(INPUT_POST, 'login', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $mdp = filter_input(INPUT_POST, 'mdp', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $utilisateur = $pdo->getInfosRole($login, $mdp);
-        if (!is_array($utilisateur)) {
+        $mdp = (string) filter_input(INPUT_POST, 'mdp', FILTER_UNSAFE_RAW);
+        $hashMdp = $pdo->getMdpRole($login);
+        $utilisateur = $pdo->getInfosRole($login);
+        if (!$hashMdp || !password_verify($mdp, $hashMdp) || !is_array($utilisateur)) {
             Utilitaires::ajouterErreur('Login ou mot de passe incorrect');
             include PATH_VIEWS . 'v_erreurs.php';
             include PATH_VIEWS . 'v_connexion.php';

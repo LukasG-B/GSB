@@ -7,7 +7,7 @@
  *
  * @category  PPE
  * @package   GSB
- * @author    Réseau CERTA <contact@reseaucerta.org>
+ * @author    Lukas Godayol-Bonay
  * @copyright 2026 Réseau CERTA
  * @license   Réseau CERTA
  * @version   GIT: <0>
@@ -208,12 +208,13 @@ class PdfFicheFrais
                 $pdf->Cell($wColsForfait[0] - 2, $hRow, self::encode($unFrais['libelle']), 0, 0, 'L');
             }
 
+            $nbDecimales = ($unFrais['idfrais'] === 'KM') ? 3 : 2;
             $pdf->SetXY($xTable + $wColsForfait[0], $yCur);
             $pdf->Cell($wColsForfait[1], $hRow, (string) $quantite, 1, 0, 'R');
             $pdf->Cell(
                 $wColsForfait[2],
                 $hRow,
-                number_format($prixUnitaire, 2, '.', ' '),
+                number_format($prixUnitaire, $nbDecimales, '.', ' '),
                 1,
                 0,
                 'R'

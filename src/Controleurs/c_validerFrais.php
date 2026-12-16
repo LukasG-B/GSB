@@ -67,8 +67,12 @@ if (!Utilitaires::estConnecteComptable()) {
 
         case 'corrigerFraisForfait':
             $lesFrais = filter_input(INPUT_POST, 'lesFrais', FILTER_DEFAULT, FILTER_FORCE_ARRAY);
+            $idVehicule = filter_input(INPUT_POST, 'idVehicule', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             if ($idVisiteurSelectionne && $leMois && is_array($lesFrais)) {
                 if (Utilitaires::lesQteFraisValides($lesFrais)) {
+                    if (!empty($idVehicule)) {
+                        $pdo->majVehiculeVisiteur($idVisiteurSelectionne, $idVehicule);
+                    }
                     $pdo->majFraisForfait($idVisiteurSelectionne, $leMois, $lesFrais);
                     PdfFicheFrais::invaliderCache($idVisiteurSelectionne, $leMois);
                     Utilitaires::ajouterMessage('Les frais forfaitisés ont été mis à jour.');
@@ -173,6 +177,8 @@ if (!Utilitaires::estConnecteComptable()) {
                 $ficheExiste = true;
                 $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteurSelectionne, $leMois);
                 $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteurSelectionne, $leMois);
+                $lesVehicules = $pdo->getLesVehicules();
+                $vehiculeVisiteur = $pdo->getVehiculeVisiteur($idVisiteurSelectionne);
                 $numAnnee = substr($leMois, 0, 4);
                 $numMois = substr($leMois, 4, 2);
                 $libEtat = $lesInfosFicheFrais['libEtat'];
